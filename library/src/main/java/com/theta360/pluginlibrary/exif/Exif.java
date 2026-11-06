@@ -556,7 +556,8 @@ public class Exif {
         if (gpsDateTime.isEmpty()) {
             removeGPSDateTimeTags();
         } else {
-            DateTime dateTime = DateTimeFormats.getDateTimeZone(gpsDateTime);
+            // GPSTimeStamp and GPSDateStamp must be UTC (including the date change across midnight).
+            DateTime dateTime = DateTimeFormats.getUtcDateTime(gpsDateTime);
             int hour = dateTime.getHourOfDay();
             int minute = dateTime.getMinuteOfHour();
             int second = dateTime.getSecondOfMinute();

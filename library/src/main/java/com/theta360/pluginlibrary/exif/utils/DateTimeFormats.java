@@ -85,6 +85,19 @@ public class DateTimeFormats {
         return localDateTime.toDateTime();
     }
 
+    /**
+     * Parses a date, time and timezone string and converts it to UTC.
+     *
+     * @param dateTimeZone A date, time and timezone string (Format: `"YYYY:MM:DD hh:mm:ss+(-)hh:mm"`)
+     * @return DateTime in UTC (eg. "2026:11:06 01:30:00+09:00" -> 2026-11-05T16:30:00Z)
+     */
+    public static DateTime getUtcDateTime(String dateTimeZone) {
+        DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern(DATE_TIME_ZONE);
+
+        return dateTimeFormatter.withOffsetParsed().parseDateTime(dateTimeZone)
+                .withZone(DateTimeZone.UTC);
+    }
+
     public static String getDateTimeZone(DateTime dateTime) {
         DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern(DATE_TIME_ZONE);
 
