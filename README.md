@@ -1,9 +1,12 @@
 # RICOH THETA Plugin Library
 
-Version: 4.0.1  
+Version: 4.1.0  
 
 > [!NOTE]  
 > Plugin Library 4.0.0 and later supports AndroidX. Please use 3.3.0 if you want to use old Android support libraries.
+
+> [!IMPORTANT]  
+> Plugin Library 4.1.0 and later requires `compileSdk` 36 or later and Android Gradle Plugin 8.9.1 or later in your plugin project, because it depends on the latest AndroidX libraries. Please use 4.0.1 if you cannot update your build environment.
 
 > [!NOTE]  
 > If you have any questions or encounter any issues, please visit [Discussions](https://github.com/ricohapi/awesome-theta/discussions?discussions_q=) and create a new discussion thread.
@@ -61,18 +64,27 @@ This Library has been confirmed to operate under the following conditions.
 
 #### Operating System
 
-* Windows 10 Version 21H2
-* macOS Monterey Version 12.2
+* Windows 11
 
 #### Development environment
 
-* Android&trade; Studio Chipmunk | 2021.2.1 Patch 2
-* Android Gradle Plugin Version 3.6.4
-* Gradle Version 5.6.4
-* Android&trade; SDK (API Level 29)
-* compileSdkVersion 31
-* minSdkVersion 25
-* targetSdkVersion 29
+* Android&trade; Studio (a version that supports Android Gradle Plugin 9.5)
+* JDK 17 or later (the JDK bundled with Android Studio is recommended)
+* Android Gradle Plugin Version 9.5.1
+* Gradle Version 9.8.2
+* Android&trade; SDK (API Level 36)
+* compileSdk 36
+* minSdk 25
+* targetSdk 29 (for tests and lint)
+* Java 11 (sourceCompatibility / targetCompatibility)
+
+#### Libraries
+
+* androidx.core:core 1.18.0
+* androidx.appcompat:appcompat 1.8.0
+* androidx.annotation:annotation 1.11.0
+* net.danlew:android.joda 2.15.1
+* org.apache.sanselan:sanselan 0.97-incubator
 
 <a name="library"></a>
 ## Contents of the Library
@@ -109,9 +121,39 @@ allprojects {
 
 ```
 dependencies {
-    implementation 'com.theta360:pluginlibrary:4.0.1'
+    implementation 'com.theta360:pluginlibrary:4.1.0'
 }
 ```
+
+### Date, time and time zone on THETA Z1 firmware 3.80.2 or later
+
+THETA Z1 firmware 3.80.2 and later sets the time zone configured on the camera to Android OS.
+(Older firmware keeps Android OS in UTC and holds the local date and time as if it were UTC.)
+Plugin Library 4.1.0 and later switches the following processing according to the THETA model and the firmware version.
+
+* `CameraSettings.setDateTimeZone()` / `getDateTimeZone()` / `getDateTimeZoneISO()`
+    * THETA Z1 3.80.2 or later: the date and time are held as the actual UTC time and are converted with the held time zone.
+* Video metadata (`Box`)
+    * THETA Z1 3.80.2 or later: the time zone shift of the MP4 timestamps (`mvhd` / `tkhd` / `mdhd`) is skipped, because the MP4 file already has the actual UTC time.
+
+To determine it correctly, set the THETA model and the firmware version before calling `CameraSettings.setDateTimeZone()`.
+
+```java
+CameraSettings.setThetaModel(ThetaModel.getValue(ThetaInfo.getThetaModelName()));
+CameraSettings.setThetaFirmwareVersion(ThetaInfo.getThetaFirmwareVersion(context));
+CameraSettings.setDateTimeZone(dateTimeZone);
+```
+
+You can also check it with `ThetaInfo.isOsTimeZoneApplied(context)` or `CameraSettings.isOsTimeZoneApplied()`.
+
+### Build and publish the library
+
+```
+./gradlew :library:assembleRelease
+./gradlew :library:publishReleasePublicationToLocalRepository
+```
+
+The library is published to the `repository` directory.
 
 <a name="trademark"></a>
 ## Trademark Information
