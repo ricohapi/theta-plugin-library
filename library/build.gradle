@@ -1,55 +1,71 @@
-apply plugin: 'com.android.library'
-apply plugin: 'maven'
+plugins {
+    id 'com.android.library'
+    id 'maven-publish'
+}
 
-def version = '4.0.1'
+def libraryVersion = '4.1.0'
 def repo = new File(rootDir, "repository")
 
 android {
-    compileSdkVersion 31
-    defaultConfig {
-        minSdkVersion 25
-        targetSdkVersion 29
-        versionCode 18
-        versionName "${version}"
+    namespace = 'com.theta360.pluginlibrary'
+    compileSdk = 36
 
-        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    defaultConfig {
+        minSdk = 25
+
+        testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
     }
 
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            minifyEnabled = false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
     }
-    lintOptions {
-        abortOnError false
+    lint {
+        abortOnError = false
+        targetSdk = 29
+    }
+    testOptions {
+        targetSdk = 29
+    }
+    publishing {
+        singleVariant('release')
     }
 }
 
 dependencies {
-    implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation 'androidx.core:core:1.12.0'
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'androidx.annotation:annotation-jvm:1.7.0'
-    implementation 'org.apache.sanselan:sanselan:0.97-incubator'
-    implementation 'net.danlew:android.joda:2.9.9.4'
-    testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+    api 'androidx.core:core:1.18.0'
+    api 'androidx.appcompat:appcompat:1.8.0'
+    api 'androidx.annotation:annotation:1.11.0'
+    api 'org.apache.sanselan:sanselan:0.97-incubator'
+    api 'net.danlew:android.joda:2.15.1'
     implementation files('../libs/XCamera.jar')
+    testImplementation 'junit:junit:4.13.2'
+    androidTestImplementation 'androidx.test.ext:junit:1.3.0'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.7.0'
 }
 
-uploadArchives {
+publishing {
+    publications {
+        release(MavenPublication) {
+            groupId = 'com.theta360'
+            artifactId = 'pluginlibrary'
+            version = libraryVersion
+
+            afterEvaluate {
+                from components.release
+            }
+        }
+    }
     repositories {
-        mavenDeployer {
-            repository url: "file://${repo.absolutePath}"
-            pom.version = "${version}"
-            pom.groupId = 'com.theta360'
-            pom.artifactId = 'pluginlibrary'
+        maven {
+            name = 'local'
+            url = repo.toURI()
         }
     }
 }
