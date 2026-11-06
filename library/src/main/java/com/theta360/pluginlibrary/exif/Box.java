@@ -321,8 +321,14 @@ public class Box {
             try {
                 copyOrgFileIO(mMp4FilePath);
 
+                // readTimestamp() also initializes the box offsets in moov, so always call it.
                 readTimestamp();
-                shiftTimezone();
+                if (!CameraSettings.isOsTimeZoneApplied()) {
+                    // Android OS (UTC) holds the local wall-clock time as if it were UTC.
+                    // Shift the MP4 timestamps to the actual UTC time.
+                    // THETA Z1 3.80.2 or later already records the actual UTC time.
+                    shiftTimezone();
+                }
 
                 String model = CameraSettings.getThetaModel().toString();
                 byte[] bAmod = model.getBytes();

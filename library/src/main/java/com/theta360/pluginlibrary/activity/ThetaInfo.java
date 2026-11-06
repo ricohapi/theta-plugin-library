@@ -22,6 +22,105 @@ public class ThetaInfo {
     private static final String RO_SERIALNO = "ro.serialno";
 
     /**
+     * The first THETA Z1 firmware version that applies the configured time zone to Android OS.
+     * <p>
+     * Older firmware keeps Android OS in UTC and holds the local wall-clock time as if it were UTC.
+     * Firmware 3.80.2 and later sets the configured time zone to Android OS, so the system clock
+     * represents the actual UTC time.
+     */
+    public static final String Z1_OS_TIME_ZONE_FIRMWARE_VERSION = "3.80.2";
+
+    /**
+     * Checks whether the time zone configured on the camera is applied to Android OS.
+     *
+     * @param context Context
+     * @return true: THETA Z1 firmware 3.80.2 or later
+     */
+    public static boolean isOsTimeZoneApplied(Context context) {
+        ThetaModel model = ThetaModel.getValue(getThetaModelName());
+        return isOsTimeZoneApplied(model, getThetaFirmwareVersion(context));
+    }
+
+    /**
+     * Checks whether the time zone configured on the camera is applied to Android OS.
+     *
+     * @param model           THETA model
+     * @param firmwareVersion THETA firmware version (eg. "3.80.2")
+     * @return true: THETA Z1 firmware 3.80.2 or later
+     */
+    public static boolean isOsTimeZoneApplied(ThetaModel model, String firmwareVersion) {
+        return model == ThetaModel.THETA_Z1
+                && compareVersion(firmwareVersion, Z1_OS_TIME_ZONE_FIRMWARE_VERSION) >= 0;
+    }
+
+    /**
+     * Checks whether the version string can be compared (eg. "3.80.2", "3.80.2-debug").
+     *
+     * @param version version string
+     * @return true: valid version string
+     */
+    public static boolean isValidVersion(String version) {
+        return parseVersion(version) != null;
+    }
+
+    /**
+     * Compares two version strings such as "3.80.2".
+     * <p>
+     * Non-numeric suffixes (eg. "-debug") are ignored and missing components are treated as 0.
+     * A version string that cannot be parsed is treated as older than any valid version.
+     *
+     * @return negative: version1 &lt; version2, 0: equal, positive: version1 &gt; version2
+     */
+    public static int compareVersion(String version1, String version2) {
+        int[] v1 = parseVersion(version1);
+        int[] v2 = parseVersion(version2);
+        if (v1 == null || v2 == null) {
+            return (v1 == null ? 0 : 1) - (v2 == null ? 0 : 1);
+        }
+        int length = Math.max(v1.length, v2.length);
+        for (int i = 0; i < length; i++) {
+            int n1 = i < v1.length ? v1[i] : 0;
+            int n2 = i < v2.length ? v2[i] : 0;
+            if (n1 != n2) {
+                return Integer.compare(n1, n2);
+            }
+        }
+        return 0;
+    }
+
+    private static int[] parseVersion(String version) {
+        if (version == null) {
+            return null;
+        }
+        String[] components = version.trim().split("\\.");
+        if (components.length == 0) {
+            return null;
+        }
+        int[] numbers = new int[components.length];
+        for (int i = 0; i < components.length; i++) {
+            String component = components[i];
+            int end = 0;
+            while (end < component.length() && Character.isDigit(component.charAt(end))) {
+                end++;
+            }
+            if (end == 0) {
+                // The first component must be numeric. Ignore the rest after a non-numeric one.
+                return (i == 0) ? null : Arrays.copyOf(numbers, i);
+            }
+            try {
+                numbers[i] = Integer.parseInt(component.substring(0, end));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+            if (end < component.length()) {
+                // Ignore a suffix such as "-debug".
+                return Arrays.copyOf(numbers, i + 1);
+            }
+        }
+        return numbers;
+    }
+
+    /**
      * Get THETA model name
      *
      * @return THETA ModelName (eg. You can get the model name like "RICOH THETA *")
