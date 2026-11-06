@@ -1,0 +1,2 @@
+# Published maven artifacts must be stored as-is so that their checksum files stay valid.
+repository/** -text
