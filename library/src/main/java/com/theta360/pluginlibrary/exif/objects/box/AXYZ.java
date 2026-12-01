@@ -20,6 +20,7 @@ import com.theta360.pluginlibrary.exif.CameraSettings;
 import com.theta360.pluginlibrary.exif.GpsInfo;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
 public class AXYZ {
@@ -35,7 +36,8 @@ public class AXYZ {
                 float gpsalt = gpsInfo.getAltitude().floatValue();
 
                 StringBuffer sbGPS = new StringBuffer();
-                DecimalFormat df = new DecimalFormat("#.#");
+                // Use Locale.US so that the decimal separator is always "." (ISO 6709).
+                DecimalFormat df = new DecimalFormat("#.#", DecimalFormatSymbols.getInstance(Locale.US));
                 if (gpslat > 0) {
                     sbGPS.append("+");
                     df.setMinimumFractionDigits(4);

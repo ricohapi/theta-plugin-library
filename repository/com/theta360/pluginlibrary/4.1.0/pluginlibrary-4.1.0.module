@@ -1,0 +1,132 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "com.theta360",
+    "module": "pluginlibrary",
+    "version": "4.1.0",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.8.2"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.core",
+          "module": "core",
+          "version": {
+            "requires": "1.18.0"
+          }
+        },
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.8.0"
+          }
+        },
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.apache.sanselan",
+          "module": "sanselan",
+          "version": {
+            "requires": "0.97-incubator"
+          }
+        },
+        {
+          "group": "net.danlew",
+          "module": "android.joda",
+          "version": {
+            "requires": "2.15.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "pluginlibrary-4.1.0.aar",
+          "url": "pluginlibrary-4.1.0.aar",
+          "size": 243110,
+          "sha512": "74c9de71c9503d7855186a0f0649b7a515b44c705b54a654fa37ab999c87a59c3480ccb579c218a6557fc4a21f78022ce997cb862873ec5e06e0dc9009a5b07e",
+          "sha256": "415eaefc1db39f7df347c0c939218b2eba0191629dfa8168a718746eea9c22ca",
+          "sha1": "3ee527fb2753ca4ba29e741e1c7cca4ab1000b90",
+          "md5": "f9edd814e461cf5c73bff0288c9aa0cc"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "androidx.core",
+          "module": "core",
+          "version": {
+            "requires": "1.18.0"
+          }
+        },
+        {
+          "group": "androidx.appcompat",
+          "module": "appcompat",
+          "version": {
+            "requires": "1.8.0"
+          }
+        },
+        {
+          "group": "androidx.annotation",
+          "module": "annotation",
+          "version": {
+            "requires": "1.11.0"
+          }
+        },
+        {
+          "group": "org.apache.sanselan",
+          "module": "sanselan",
+          "version": {
+            "requires": "0.97-incubator"
+          }
+        },
+        {
+          "group": "net.danlew",
+          "module": "android.joda",
+          "version": {
+            "requires": "2.15.1"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "pluginlibrary-4.1.0.aar",
+          "url": "pluginlibrary-4.1.0.aar",
+          "size": 243110,
+          "sha512": "74c9de71c9503d7855186a0f0649b7a515b44c705b54a654fa37ab999c87a59c3480ccb579c218a6557fc4a21f78022ce997cb862873ec5e06e0dc9009a5b07e",
+          "sha256": "415eaefc1db39f7df347c0c939218b2eba0191629dfa8168a718746eea9c22ca",
+          "sha1": "3ee527fb2753ca4ba29e741e1c7cca4ab1000b90",
+          "md5": "f9edd814e461cf5c73bff0288c9aa0cc"
+        }
+      ]
+    }
+  ]
+}

@@ -61,12 +61,7 @@ public class Box {
     private class BoxTask extends AsyncTask<String, Void, String[]> {
         @Override
         protected String[] doInBackground(String... params) {
-            try(BoxData boxData = new BoxData(params[0], params[1])) {
-                boxData.write();
-            } catch(IOException e) {
-                return null;
-            }
-            return params;
+            return processBox(params[0], params[1]);
         }
 
         @Override
@@ -79,6 +74,25 @@ public class Box {
                 }
             }
         }
+    }
+
+    /**
+     * Writes metadata to the video file.
+     *
+     * @param mp4Path MP4 file path
+     * @param wavPath WAV file path
+     * @return {mp4Path, wavPath} when succeeded, null when failed
+     */
+    String[] processBox(String mp4Path, String wavPath) {
+        try (BoxData boxData = new BoxData(mp4Path, wavPath)) {
+            boxData.write();
+        } catch (IOException | RuntimeException e) {
+            // A malformed MP4 file (eg. a short recording that lacks moov/trak/tkhd) can cause
+            // a RuntimeException. Report it as an error instead of crashing the plug-in process.
+            e.printStackTrace();
+            return null;
+        }
+        return new String[]{mp4Path, wavPath};
     }
 
     /**
@@ -321,8 +335,14 @@ public class Box {
             try {
                 copyOrgFileIO(mMp4FilePath);
 
+                // readTimestamp() also initializes the box offsets in moov, so always call it.
                 readTimestamp();
-                shiftTimezone();
+                if (!CameraSettings.isOsTimeZoneApplied()) {
+                    // Android OS (UTC) holds the local wall-clock time as if it were UTC.
+                    // Shift the MP4 timestamps to the actual UTC time.
+                    // THETA Z1 3.80.2 or later already records the actual UTC time.
+                    shiftTimezone();
+                }
 
                 String model = CameraSettings.getThetaModel().toString();
                 byte[] bAmod = model.getBytes();

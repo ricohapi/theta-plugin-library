@@ -17,6 +17,7 @@
 package com.theta360.pluginlibrary.exif;
 
 import java.util.Date;
+import java.util.TimeZone;
 import androidx.annotation.NonNull;
 
 import org.joda.time.DateTime;
@@ -25,6 +26,7 @@ import org.joda.time.LocalDateTime;
 import org.joda.time.format.DateTimeFormat;
 import org.joda.time.format.DateTimeFormatter;
 
+import com.theta360.pluginlibrary.activity.ThetaInfo;
 import com.theta360.pluginlibrary.exif.utils.DateTimeFormats;
 import com.theta360.pluginlibrary.exif.values.Aperture;
 import com.theta360.pluginlibrary.exif.values.ColorTemperature;
@@ -390,8 +392,16 @@ public class CameraSettings {
                     if (timeZone != null && localDateTime != null) {
                         int year = localDateTime.getYear();
                         if (year > 2016 && year < 2035) {
-                            setDateTime(localDateTime.toDateTime().getMillis());
-                            mTimeZone = timeZone.toTimeZone().getRawOffset();
+                            if (isOsTimeZoneApplied()) {
+                                // THETA Z1 3.80.2 or later: Android OS holds the actual UTC time,
+                                // so hold the instant represented by the string with its offset.
+                                setDateTime(dateTime.getMillis());
+                                mTimeZone = timeZone.getOffset(dateTime.getMillis());
+                            } else {
+                                // Android OS (UTC) holds the local wall-clock time as if it were UTC.
+                                setDateTime(localDateTime.toDateTime().getMillis());
+                                mTimeZone = timeZone.toTimeZone().getRawOffset();
+                            }
                         }
                     }
                 } catch (Exception e) {
@@ -407,18 +417,9 @@ public class CameraSettings {
      * @return A date, time and timezone string
      */
     public static String getDateTimeZone() {
-        LocalDateTime localDateTime;
-
-        if (getDateTime() != -1) {
-            localDateTime = LocalDateTime.fromDateFields(new Date(getDateTime()));
-        } else {
-            localDateTime = LocalDateTime.fromDateFields(new Date(0L));
-        }
-
-        String timeZone = getTimeZone();
         DateTimeFormatter dateTimeFormatter = DateTimeFormat.forPattern(DateTimeFormats.DATE_TIME);
 
-        return dateTimeFormatter.print(localDateTime.toDateTime()) + timeZone;
+        return dateTimeFormatter.print(getLocalDateTime()) + getDisplayTimeZone();
     }
 
     /**
@@ -427,20 +428,74 @@ public class CameraSettings {
      * @return A date, time and timezone string (ISO format)
      */
     public static String getDateTimeZoneISO() {
-        LocalDateTime localDateTime;
-
-        if (getDateTime() != -1) {
-            localDateTime = LocalDateTime.fromDateFields(new Date(getDateTime()));
-        } else {
-            localDateTime = LocalDateTime.fromDateFields(new Date(0L));
-        }
-
-        String timeZone = getTimeZone();
+        LocalDateTime localDateTime = getLocalDateTime();
         DateTimeFormatter dateFormatter = DateTimeFormat.forPattern(DateTimeFormats.DATE_ISO);
         DateTimeFormatter timeFormatter = DateTimeFormat.forPattern(DateTimeFormats.TIME_ISO);
 
-        return dateFormatter.print(localDateTime.toDateTime()) + "T" +
-                timeFormatter.print(localDateTime.toDateTime()) + timeZone;
+        return dateFormatter.print(localDateTime) + "T" +
+                timeFormatter.print(localDateTime) + getDisplayTimeZone();
+    }
+
+    /**
+     * Checks whether the time zone configured on the camera is applied to Android OS.
+     * <p>
+     * It is determined by the THETA model and the firmware version held by
+     * {@link #setThetaModel(ThetaModel)} and {@link #setThetaFirmwareVersion(String)}.
+     * Set them before calling {@link #setDateTimeZone(String)}.
+     * If they are not held, the model is obtained from the device and the state of Android OS
+     * time zone is used to determine it.
+     *
+     * @return true: THETA Z1 firmware 3.80.2 or later
+     */
+    public static boolean isOsTimeZoneApplied() {
+        ThetaModel model = getThetaModel();
+        if (model == ThetaModel.THETA_DEF) {
+            model = ThetaModel.getValue(ThetaInfo.getThetaModelName());
+        }
+        if (model != ThetaModel.THETA_Z1) {
+            return false;
+        }
+
+        String firmwareVersion = getThetaFirmwareVersion();
+        if (ThetaInfo.isValidVersion(firmwareVersion)) {
+            return ThetaInfo.isOsTimeZoneApplied(model, firmwareVersion);
+        }
+
+        // Older firmware always keeps Android OS in UTC.
+        return TimeZone.getDefault().getOffset(System.currentTimeMillis()) != 0;
+    }
+
+    /**
+     * Returns the local date and time fields of the held date and time.
+     */
+    private static LocalDateTime getLocalDateTime() {
+        long millis = (getDateTime() != -1) ? getDateTime() : 0L;
+
+        if (isOsTimeZoneApplied()) {
+            // The held value is the actual UTC time. Convert it with the held time zone.
+            return new LocalDateTime(millis, getDisplayDateTimeZone());
+        }
+        // The held value is the local wall-clock time as if it were UTC (Android OS is UTC).
+        return LocalDateTime.fromDateFields(new Date(millis));
+    }
+
+    private static DateTimeZone getDisplayDateTimeZone() {
+        if (isEmptyTimeZone()) {
+            return DateTimeZone.forOffsetMillis(
+                    TimeZone.getDefault().getOffset(getDateTime() != -1 ? getDateTime() : 0L));
+        }
+        return DateTimeZone.forOffsetMillis(mTimeZone);
+    }
+
+    private static String getDisplayTimeZone() {
+        if (isEmptyTimeZone() && isOsTimeZoneApplied()) {
+            return formatTimeZone(getDisplayDateTimeZone());
+        }
+        return getTimeZone();
+    }
+
+    private static String formatTimeZone(DateTimeZone dateTimeZone) {
+        return (dateTimeZone == DateTimeZone.UTC) ? "+00:00" : dateTimeZone.toString();
     }
 
     /**
